@@ -67,6 +67,8 @@ export const Api = {
   cambiarEstadoCita: (id, estado) => apiFetch(`/citas/${id}/estado`, { method: "PATCH", body: { estado } }),
   cancelarCita: (id) => apiFetch(`/citas/${id}/cancelar`, { method: "PATCH" }),
   eliminarCita: (id) => apiFetch(`/citas/${id}`, { method: "DELETE" }),
+  // Estadisticas (ADMIN)
+  estadisticas: () => apiFetch("/estadisticas"),
   // Usuarios
   listarUsuarios: () => apiFetch("/usuarios"),
   crearUsuario: (u) => apiFetch("/usuarios", { method: "POST", body: u }),

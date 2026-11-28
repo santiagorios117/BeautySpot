@@ -130,15 +130,51 @@ usuario `sa`, sin contraseña).
 | Clientes | Listar, crear, editar, eliminar | ADMIN |
 | Citas | Agendar, ver historial, cancelar (cliente); listar todas, cambiar estado, eliminar (admin) | CLIENTE / ADMIN |
 | Usuarios | Listar, crear, editar, eliminar | ADMIN |
+| Panel | Indicadores del negocio (citas por estado, ingresos, servicios top, próximas citas) | ADMIN |
+
+### Reglas de negocio de las citas (RF-10)
+
+Implementadas en `CitaService` y verificadas con pruebas unitarias:
+
+- No se pueden agendar citas en fechas u horas pasadas.
+- La cita debe empezar y terminar dentro del horario del spa (**08:00 - 19:00**),
+  teniendo en cuenta la duración del servicio.
+- No se permiten dos citas activas (pendiente/confirmada) que se crucen en el
+  tiempo. Ejemplo: si hay un masaje de 10:00 a 11:00, no se acepta otra cita a las 10:30.
+- Un cliente solo puede ver, agendar y cancelar **sus propias** citas
+  (aunque llame a la API directamente). El administrador puede gestionar todas.
+- Solo se cancelan citas pendientes o confirmadas que aún no han ocurrido.
+
+Si una regla no se cumple, la API responde `409 Conflict` con un mensaje claro;
+si el usuario no tiene permiso, responde `403 Forbidden`.
+
+### Panel de estadísticas (RF-11)
+
+`GET /api/estadisticas` (solo ADMIN) usa consultas JPQL propias
+(`@Query` con `group by` y `sum`) en `CitaRepository` para calcular los
+indicadores que se muestran en la pestaña **Panel** del frontend.
 
 Componentes React principales (`frontend/src`):
 
 - `App.jsx` — navegación por pestañas según el rol del usuario.
 - `api.js` — cliente HTTP (`fetch`) y manejo de credenciales.
-- `pages/` — `Login`, `Servicios`, `Clientes`, `Citas`, `Usuarios`.
+- `pages/` — `Login`, `Panel`, `Servicios`, `Clientes`, `Citas`, `Usuarios`.
 - `components/` — `FormModal` (formulario reutilizado por los 4 CRUD) y `Toast` (mensajes).
 
-## 5. Seguridad (autenticación)
+## 5. Pruebas unitarias
+
+`backend/src/test` contiene 17 pruebas con **JUnit 5 + Mockito + AssertJ**
+que verifican las reglas de negocio de las citas (fechas pasadas, horario,
+cruces, permisos, cancelaciones) y el cálculo de estadísticas. Los
+repositorios se simulan con Mockito y la fecha se fija con un `Clock`, así
+que no necesitan base de datos.
+
+```powershell
+cd backend
+mvn test
+```
+
+## 6. Seguridad (autenticación)
 
 - Las contraseñas se almacenan **cifradas con BCrypt**, nunca en texto plano.
 - La autenticación usa **HTTP Basic**: el frontend guarda las credenciales
@@ -151,7 +187,7 @@ Componentes React principales (`frontend/src`):
   - El catálogo (`GET /api/servicios`) y el registro
     (`POST /api/auth/registro`) son públicos; el resto exige autenticación.
 
-## 6. Endpoints de la API REST
+## 7. Endpoints de la API REST
 
 | Método | Endpoint                         | Acceso           | Descripción                          |
 |--------|-----------------------------------|-------------------|---------------------------------------|
@@ -169,8 +205,9 @@ Componentes React principales (`frontend/src`):
 | PATCH  | `/api/citas/{id}/estado`          | ADMIN             | Cambiar estado de una cita            |
 | PUT/DELETE | `/api/citas/{id}`             | ADMIN             | Editar / eliminar cita                |
 | GET/POST/PUT/DELETE | `/api/usuarios/**`   | ADMIN             | CRUD de usuarios                      |
+| GET    | `/api/estadisticas`               | ADMIN             | Indicadores del panel                 |
 
-## 7. Estructura del repositorio
+## 8. Estructura del repositorio
 
 ```
 BeautySpot/
@@ -186,18 +223,19 @@ BeautySpot/
 │       │   ├── controller/            <- Controladores REST
 │       │   ├── config/                <- Seguridad (Spring Security)
 │       │   ├── dto/                   <- DTOs de entrada/salida
-│       │   └── exception/             <- Manejo global de errores
+│       │   └── exception/             <- Manejo global de errores (404, 403, 409, 400)
 │       └── resources/
 │           ├── application.properties     <- Configuración MySQL
 │           ├── application-h2.properties  <- Perfil alternativo H2
 │           └── static/                    <- Build de React (generado con npm run build)
+│   └── src/test/java/com/beautyspot/service/  <- Pruebas unitarias (JUnit + Mockito)
 ├── frontend/                          <- Frontend React (Vite)
 │   ├── package.json
 │   ├── vite.config.js
 │   ├── index.html
 │   └── src/
 │       ├── main.jsx, App.jsx, api.js, styles.css
-│       ├── pages/                     <- Login, Servicios, Clientes, Citas, Usuarios
+│       ├── pages/                     <- Login, Panel, Servicios, Clientes, Citas, Usuarios
 │       └── components/                <- FormModal, Toast
 └── docs/
     ├── requerimientos_funcionales.md
@@ -206,7 +244,7 @@ BeautySpot/
     └── crear_usuario_mysql.sql        <- Crea el usuario MySQL de la aplicación
 ```
 
-## 8. Base de datos
+## 9. Base de datos
 
 ### Script
 
@@ -222,7 +260,7 @@ Relaciones: un usuario tiene a lo sumo un cliente asociado (1 a 0..1); un
 cliente puede tener muchas citas (1 a 0..*); un servicio puede estar en
 muchas citas (1 a 0..*).
 
-## 9. Requerimientos funcionales
+## 10. Requerimientos funcionales
 
 Ver `docs/requerimientos_funcionales.md` para el listado completo (RF-01 a
-RF-09) con su correspondencia a los endpoints que los implementan.
+RF-11) con su correspondencia a los endpoints que los implementan.

@@ -53,6 +53,7 @@ export default function FormModal({ titulo, campos, inicial = {}, onGuardar, onC
                   onChange={cambiar}
                   required={c.required}
                   min={c.min}
+                  max={c.max}
                   step={c.step}
                 />
               )}

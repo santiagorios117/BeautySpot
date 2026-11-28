@@ -37,14 +37,15 @@ public class CitaController {
     }
 
     @GetMapping("/{id}")
-    public Cita obtener(@PathVariable Long id) {
-        return citaService.obtener(id);
+    public Cita obtener(@PathVariable Long id, Authentication auth) {
+        return citaService.obtener(id, auth.getName(), esAdmin(auth));
     }
 
     /** RF-04: agendar cita (cliente autenticado o administrador) */
     @PostMapping
-    public ResponseEntity<Cita> crear(@Valid @RequestBody Cita cita) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(citaService.crear(cita));
+    public ResponseEntity<Cita> crear(@Valid @RequestBody Cita cita, Authentication auth) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(citaService.crear(cita, auth.getName(), esAdmin(auth)));
     }
 
     @PutMapping("/{id}")
@@ -61,8 +62,12 @@ public class CitaController {
 
     /** RF-06: el cliente cancela su propia cita */
     @PatchMapping("/{id}/cancelar")
-    public Cita cancelar(@PathVariable Long id) {
-        return citaService.cancelar(id);
+    public Cita cancelar(@PathVariable Long id, Authentication auth) {
+        return citaService.cancelar(id, auth.getName(), esAdmin(auth));
+    }
+
+    private static boolean esAdmin(Authentication auth) {
+        return auth.getAuthorities().stream().anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
     }
 
     @DeleteMapping("/{id}")

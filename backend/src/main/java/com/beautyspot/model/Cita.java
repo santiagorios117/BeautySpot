@@ -30,7 +30,7 @@ public class Cita {
     @Column(nullable = false, length = 20)
     private String estado = PENDIENTE;
 
-    @NotNull(message = "El cliente es obligatorio")
+    // El cliente lo asigna CitaService: si agenda un CLIENTE se usa su propio perfil
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "id_cliente", nullable = false)
     private Cliente cliente;

@@ -11,6 +11,8 @@
 | RF-07  | El sistema debe permitir al administrador crear, editar, consultar y eliminar servicios (CRUD). | `GET/POST/PUT/DELETE /api/servicios/{id}`               |
 | RF-08  | El sistema debe permitir al administrador consultar y actualizar el estado de todas las citas agendadas. | `GET /api/citas`, `PATCH /api/citas/{id}/estado`    |
 | RF-09  | El sistema debe permitir al administrador gestionar clientes y usuarios del sistema (CRUD).  | `GET/POST/PUT/DELETE /api/clientes/{id}`, `/api/usuarios/{id}` |
+| RF-10  | El sistema debe validar las citas: no se agendan en fechas u horas pasadas, deben estar dentro del horario de atención (08:00 - 19:00) según la duración del servicio, no pueden cruzarse con otra cita activa, y un cliente solo puede ver, agendar y cancelar sus propias citas. | `POST /api/citas`, `PATCH /api/citas/{id}/cancelar`, `PATCH /api/citas/{id}/estado` |
+| RF-11  | El sistema debe mostrar al administrador un panel con indicadores del negocio: citas por estado, ingresos realizados y proyectados, tasa de cancelación, servicios más solicitados y próximas citas. | `GET /api/estadisticas` |
 
 ## Requerimientos no funcionales
 

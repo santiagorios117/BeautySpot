@@ -3,6 +3,7 @@ package com.beautyspot.exception;
 import com.beautyspot.dto.ErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -17,6 +18,22 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleNotFound(RecursoNoEncontradoException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(new ErrorResponse(404, ex.getMessage()));
+    }
+
+    /** Violacion de una regla del negocio (ej. cruce de horario) */
+    @ExceptionHandler(ReglaNegocioException.class)
+    public ResponseEntity<ErrorResponse> handleReglaNegocio(ReglaNegocioException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(409, ex.getMessage()));
+    }
+
+    /** Acceso a datos ajenos o a un endpoint sin el rol requerido */
+    @ExceptionHandler({AccesoDenegadoException.class, AccessDeniedException.class})
+    public ResponseEntity<ErrorResponse> handleAccesoDenegado(RuntimeException ex) {
+        String mensaje = ex instanceof AccesoDenegadoException
+                ? ex.getMessage() : "No tiene permisos para realizar esta acción";
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(new ErrorResponse(403, mensaje));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

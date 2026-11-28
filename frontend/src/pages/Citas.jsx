@@ -5,6 +5,12 @@ import { useToast } from "../components/Toast.jsx";
 
 const ESTADOS = ["PENDIENTE", "CONFIRMADA", "COMPLETADA", "CANCELADA"];
 
+// Fecha de hoy en formato YYYY-MM-DD (hora local)
+const hoy = () => {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+};
+
 /** RF-04 (agendar), RF-05 (historial), RF-06 (cancelar), RF-08 (gestion ADMIN). */
 export default function Citas({ esAdmin }) {
   const toast = useToast();
@@ -29,8 +35,9 @@ export default function Citas({ esAdmin }) {
       lista.push(
         { name: "idServicio", label: "Servicio", required: true,
           options: servicios.map((s) => ({ value: s.idServicio, label: s.nombre })) },
-        { name: "fecha", label: "Fecha", type: "date", required: true },
-        { name: "hora", label: "Hora", type: "time", required: true }
+        { name: "fecha", label: "Fecha", type: "date", required: true, min: hoy() },
+        { name: "hora", label: "Hora (horario 08:00 - 19:00)", type: "time", required: true,
+          min: "08:00", max: "19:00", step: 900 }
       );
       setCampos(lista);
     } catch (e) {
@@ -39,12 +46,11 @@ export default function Citas({ esAdmin }) {
   };
 
   const agendar = async (v) => {
-    let idCliente = v.idCliente;
-    if (!idCliente) idCliente = (await Api.miPerfilCliente()).idCliente;
+    // Si agenda un cliente, el backend asigna la cita a su propio perfil
     await Api.crearCita({
       fecha: v.fecha,
       hora: v.hora,
-      cliente: { idCliente: Number(idCliente) },
+      cliente: v.idCliente ? { idCliente: Number(v.idCliente) } : null,
       servicio: { idServicio: Number(v.idServicio) }
     });
     toast("Cita agendada");

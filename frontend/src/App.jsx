@@ -5,9 +5,11 @@ import Servicios from "./pages/Servicios.jsx";
 import Clientes from "./pages/Clientes.jsx";
 import Citas from "./pages/Citas.jsx";
 import Usuarios from "./pages/Usuarios.jsx";
+import Panel from "./pages/Panel.jsx";
 import { ToastProvider } from "./components/Toast.jsx";
 
 const VISTAS = [
+  { id: "panel", label: "Panel", soloAdmin: true },
   { id: "servicios", label: "Servicios", soloAdmin: false },
   { id: "clientes", label: "Clientes", soloAdmin: true },
   { id: "citas", label: "Citas", soloAdmin: false },
@@ -19,8 +21,14 @@ const iniciales = (nombre = "") =>
 
 export default function App() {
   const [usuario, setUsuario] = useState(Auth.usuario());
-  const [vista, setVista] = useState("servicios");
+  const vistaInicial = (u) => (u?.rol === "ADMIN" ? "panel" : "servicios");
+  const [vista, setVista] = useState(vistaInicial(usuario));
   const esAdmin = usuario?.rol === "ADMIN";
+
+  const entrar = (u) => {
+    setUsuario(u);
+    setVista(vistaInicial(u));
+  };
 
   const salir = () => {
     Auth.limpiar();
@@ -61,7 +69,8 @@ export default function App() {
       </header>
 
       <main className="app">
-        {!usuario && <Login onLogin={setUsuario} />}
+        {!usuario && <Login onLogin={entrar} />}
+        {usuario && vista === "panel" && esAdmin && <Panel />}
         {usuario && vista === "servicios" && <Servicios esAdmin={esAdmin} />}
         {usuario && vista === "clientes" && esAdmin && <Clientes />}
         {usuario && vista === "citas" && <Citas esAdmin={esAdmin} />}
