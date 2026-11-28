@@ -73,9 +73,13 @@ export default function Citas({ esAdmin }) {
   return (
     <section className="view">
       <div className="view-header">
-        <h2>{esAdmin ? "Todas las citas" : "Mis citas"}</h2>
+        <div>
+          <h2>{esAdmin ? "Agenda de citas" : "Mis citas"}</h2>
+          <p className="view-sub">{esAdmin ? "Gestiona el estado de todas las reservas" : "Tu historial de reservas"}</p>
+        </div>
         <button className="btn btn-primary" onClick={abrirNueva}>+ Agendar cita</button>
       </div>
+      <div className="table-wrap">
       <table className="data-table">
         <thead>
           <tr><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Servicio</th><th>Estado</th><th>Acciones</th></tr>
@@ -85,7 +89,7 @@ export default function Citas({ esAdmin }) {
             <tr key={c.idCita}>
               <td>{c.fecha}</td>
               <td>{c.hora}</td>
-              <td>{c.cliente?.nombre}</td>
+              <td className="cell-strong">{c.cliente?.nombre}</td>
               <td>{c.servicio?.nombre}</td>
               <td>
                 {esAdmin ? (
@@ -106,8 +110,10 @@ export default function Citas({ esAdmin }) {
               </td>
             </tr>
           ))}
+          {citas.length === 0 && <tr><td colSpan={6} className="empty">No hay citas todavía. ¡Agenda la primera!</td></tr>}
         </tbody>
       </table>
+      </div>
 
       {campos && (
         <FormModal titulo="Agendar cita" campos={campos} onGuardar={agendar} onCerrar={() => setCampos(null)} />

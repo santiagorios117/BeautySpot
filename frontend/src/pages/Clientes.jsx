@@ -44,9 +44,13 @@ export default function Clientes() {
   return (
     <section className="view">
       <div className="view-header">
-        <h2>Clientes</h2>
+        <div>
+          <h2>Clientes</h2>
+          <p className="view-sub">Personas registradas en el spa</p>
+        </div>
         <button className="btn btn-primary" onClick={() => setModal({})}>+ Nuevo cliente</button>
       </div>
+      <div className="table-wrap">
       <table className="data-table">
         <thead>
           <tr><th>Nombre</th><th>Teléfono</th><th>Email</th><th>Acciones</th></tr>
@@ -54,7 +58,7 @@ export default function Clientes() {
         <tbody>
           {clientes.map((c) => (
             <tr key={c.idCliente}>
-              <td>{c.nombre}</td>
+              <td className="cell-strong">{c.nombre}</td>
               <td>{c.telefono}</td>
               <td>{c.email}</td>
               <td>
@@ -63,8 +67,10 @@ export default function Clientes() {
               </td>
             </tr>
           ))}
+          {clientes.length === 0 && <tr><td colSpan={4} className="empty">No hay clientes registrados.</td></tr>}
         </tbody>
       </table>
+      </div>
 
       {modal && (
         <FormModal

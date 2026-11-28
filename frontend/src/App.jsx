@@ -14,6 +14,9 @@ const VISTAS = [
   { id: "usuarios", label: "Usuarios", soloAdmin: true }
 ];
 
+const iniciales = (nombre = "") =>
+  nombre.split(" ").filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("");
+
 export default function App() {
   const [usuario, setUsuario] = useState(Auth.usuario());
   const [vista, setVista] = useState("servicios");
@@ -28,7 +31,10 @@ export default function App() {
   return (
     <ToastProvider>
       <header className="topbar">
-        <div className="brand">BeautySpot</div>
+        <div className="brand">
+          <span className="brand-mark">✿</span>
+          <span>Beauty<span className="accent">Spot</span></span>
+        </div>
         {usuario && (
           <>
             <nav className="nav">
@@ -43,7 +49,11 @@ export default function App() {
               ))}
             </nav>
             <div className="session-box">
-              <span>{usuario.nombre} ({usuario.rol})</span>
+              <span className="avatar">{iniciales(usuario.nombre)}</span>
+              <span className="session-info">
+                {usuario.nombre}
+                <small>{usuario.rol}</small>
+              </span>
               <button className="btn btn-ghost" onClick={salir}>Salir</button>
             </div>
           </>

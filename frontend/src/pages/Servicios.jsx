@@ -17,6 +17,17 @@ const aPayload = (v) => ({
   precio: Number(v.precio)
 });
 
+// Icono segun palabras clave del nombre del servicio
+const ICONOS = [
+  ["manicure", "💅"], ["pedicure", "🦶"], ["uña", "💅"],
+  ["facial", "🧖‍♀️"], ["masaje", "💆‍♀️"], ["depila", "🌸"],
+  ["cabello", "💇‍♀️"], ["corte", "✂️"], ["maquillaje", "💄"], ["ceja", "👁️"]
+];
+const icono = (nombre = "") => {
+  const n = nombre.toLowerCase();
+  return (ICONOS.find(([k]) => n.includes(k)) || [null, "✨"])[1];
+};
+
 /** RF-03 (ver catalogo) y RF-07 (CRUD de servicios, solo ADMIN). */
 export default function Servicios({ esAdmin }) {
   const toast = useToast();
@@ -51,33 +62,33 @@ export default function Servicios({ esAdmin }) {
   return (
     <section className="view">
       <div className="view-header">
-        <h2>Catálogo de servicios</h2>
+        <div>
+          <h2>Nuestros servicios</h2>
+          <p className="view-sub">Tratamientos pensados para tu bienestar</p>
+        </div>
         {esAdmin && <button className="btn btn-primary" onClick={() => setModal({})}>+ Nuevo servicio</button>}
       </div>
-      <table className="data-table">
-        <thead>
-          <tr>
-            <th>Nombre</th><th>Descripción</th><th>Duración</th><th>Precio</th>
-            {esAdmin && <th>Acciones</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {servicios.map((s) => (
-            <tr key={s.idServicio}>
-              <td>{s.nombre}</td>
-              <td>{s.descripcion}</td>
-              <td>{s.duracionMin} min</td>
-              <td>{formatoMoneda(s.precio)}</td>
-              {esAdmin && (
-                <td>
-                  <button className="btn btn-secondary btn-small" onClick={() => setModal(s)}>Editar</button>
-                  <button className="btn btn-danger btn-small" onClick={() => eliminar(s.idServicio)}>Eliminar</button>
-                </td>
-              )}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+
+      <div className="service-grid">
+        {servicios.map((s) => (
+          <article key={s.idServicio} className="service-card">
+            <div className="service-icon">{icono(s.nombre)}</div>
+            <h3>{s.nombre}</h3>
+            <p>{s.descripcion}</p>
+            <div className="service-meta">
+              <span className="chip">⏱ {s.duracionMin} min</span>
+              <span className="price">{formatoMoneda(s.precio)}</span>
+            </div>
+            {esAdmin && (
+              <div className="service-actions">
+                <button className="btn btn-secondary btn-small" onClick={() => setModal(s)}>Editar</button>
+                <button className="btn btn-danger btn-small" onClick={() => eliminar(s.idServicio)}>Eliminar</button>
+              </div>
+            )}
+          </article>
+        ))}
+        {servicios.length === 0 && <p className="view-sub">Aún no hay servicios registrados.</p>}
+      </div>
 
       {modal && (
         <FormModal

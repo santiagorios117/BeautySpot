@@ -52,9 +52,13 @@ export default function Usuarios() {
   return (
     <section className="view">
       <div className="view-header">
-        <h2>Usuarios del sistema</h2>
+        <div>
+          <h2>Usuarios del sistema</h2>
+          <p className="view-sub">Cuentas de acceso y sus roles</p>
+        </div>
         <button className="btn btn-primary" onClick={() => setModal({})}>+ Nuevo usuario</button>
       </div>
+      <div className="table-wrap">
       <table className="data-table">
         <thead>
           <tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Acciones</th></tr>
@@ -62,17 +66,19 @@ export default function Usuarios() {
         <tbody>
           {usuarios.map((u) => (
             <tr key={u.idUsuario}>
-              <td>{u.nombre}</td>
+              <td className="cell-strong">{u.nombre}</td>
               <td>{u.email}</td>
-              <td>{u.rol}</td>
+              <td><span className={`badge badge-${u.rol}`}>{u.rol}</span></td>
               <td>
                 <button className="btn btn-secondary btn-small" onClick={() => setModal({ ...u, password: "" })}>Editar</button>
                 <button className="btn btn-danger btn-small" onClick={() => eliminar(u.idUsuario)}>Eliminar</button>
               </td>
             </tr>
           ))}
+          {usuarios.length === 0 && <tr><td colSpan={4} className="empty">No hay usuarios.</td></tr>}
         </tbody>
       </table>
+      </div>
 
       {modal && (
         <FormModal
