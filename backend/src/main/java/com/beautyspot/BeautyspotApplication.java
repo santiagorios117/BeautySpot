@@ -51,6 +51,11 @@ public class BeautyspotApplication {
                         "camila.torres@mail.com", usuarioCliente));
             }
 
+            // Si los usuarios de prueba se cargaron con el script SQL manual
+            // (clave de ejemplo sin cifrar), se les asigna su clave BCrypt real.
+            repararClave(usuarioRepository, passwordEncoder, "admin@beautyspot.com", "admin123");
+            repararClave(usuarioRepository, passwordEncoder, "camila.torres@mail.com", "cliente123");
+
             if (servicioRepository.count() == 0) {
                 Servicio manicure = servicioRepository.save(new Servicio("Manicure clasica",
                         "Limado, cuticula y esmaltado tradicional", 45, new BigDecimal("35000.00")));
@@ -71,5 +76,17 @@ public class BeautyspotApplication {
                 }
             }
         };
+    }
+
+    private static void repararClave(UsuarioRepository repo, PasswordEncoder encoder,
+                                     String email, String claveDefecto) {
+        repo.findByEmail(email).ifPresent(u -> {
+            String actual = u.getPassword();
+            // Un hash BCrypt valido mide 60 caracteres: $2a$10$ + 53
+            if (actual == null || !actual.matches("^\\$2[aby]\\$\\d{2}\\$.{53}$")) {
+                u.setPassword(encoder.encode(claveDefecto));
+                repo.save(u);
+            }
+        });
     }
 }

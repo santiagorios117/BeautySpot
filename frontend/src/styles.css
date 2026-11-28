@@ -174,3 +174,10 @@ h2 { color: var(--purple-dark); }
   z-index: 100;
 }
 .toast.error { background: var(--danger); }
+
+/* ---------- Ajustes responsive ---------- */
+.topbar { flex-wrap: wrap; gap: 10px; }
+.nav { flex-wrap: wrap; }
+@media (max-width: 700px) {
+  .auth-grid { grid-template-columns: 1fr; }
+}

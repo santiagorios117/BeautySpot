@@ -1,68 +1,144 @@
 # BeautySpot — Sistema de Gestión de Citas y Servicios
 
 Aplicación web de 3 capas para la gestión de citas de un spa / salón de
-belleza. Proyecto de **Desarrollo de Aplicaciones Empresariales** —
-Backend Spring Boot / Frontend JavaScript genérico.
+belleza. Proyecto de **Desarrollo de Aplicaciones Empresariales**:
+backend en **Spring Boot**, frontend en **React** y base de datos **MySQL**.
 
 **Autor:** Santiago Rios Manrique
+**Repositorio (fuentes):** https://github.com/santiagorios117/BeautySpot
+
+---
+
+## Contenido del proyecto (guía rápida)
+
+| Entregable | Dónde está |
+|---|---|
+| Fuentes del proyecto | Este repositorio de GitHub |
+| Documento guía (este README) | `README.md` |
+| Backend en Spring Boot | `backend/` |
+| Frontend en React | `frontend/` |
+| Script de la base de datos | `docs/beautyspot_db_mysql.sql` |
+| Diagrama entidad-relación (DER) | `docs/der.png` |
+| Requerimientos funcionales y no funcionales | `docs/requerimientos_funcionales.md` |
 
 ---
 
 ## 1. Arquitectura (3 capas)
 
 ```
-┌─────────────────────┐      HTTP / JSON      ┌──────────────────────┐      JDBC      ┌──────────────┐
-│  Frontend            │  ───────────────────▶ │  Backend              │ ─────────────▶ │  Base de     │
-│  HTML + CSS + JS      │ ◀───────────────────  │  Spring Boot (REST)   │ ◀───────────── │  datos       │
-│  (static, sin         │                       │  Spring Security      │                │  relacional  │
-│  frameworks)           │                       │  Spring Data JPA      │                │  (H2 / MySQL)│
-└─────────────────────┘                       └──────────────────────┘                └──────────────┘
+┌──────────────────────┐   HTTP / JSON   ┌──────────────────────┐   JDBC   ┌──────────────┐
+│  Frontend             │ ──────────────▶ │  Backend              │ ───────▶ │  Base de     │
+│  React 18 + Vite      │ ◀────────────── │  Spring Boot (REST)   │ ◀─────── │  datos       │
+│  (fetch a /api)       │                 │  Spring Security      │          │  MySQL 8     │
+│                       │                 │  Spring Data JPA      │          │              │
+└──────────────────────┘                 └──────────────────────┘          └──────────────┘
 ```
 
-- **Presentación:** `backend/src/main/resources/static` — HTML/CSS/JS puro que
-  consume la API REST con `fetch`.
-- **Lógica de negocio / API:** Spring Boot (`controller` → `service` →
+- **Presentación:** `frontend/` — aplicación **React** (componentes funcionales
+  y hooks) que consume la API REST con `fetch`.
+- **Lógica de negocio / API:** Spring Boot 3.3 (`controller` → `service` →
   `repository`), autenticación HTTP Basic + BCrypt.
-- **Datos:** base de datos relacional. Por defecto corre contra **H2
-  embebida** (cero instalación); el driver de **MySQL** ya está incluido
-  para apuntar a un servidor real en producción (ver `application.properties`).
+- **Datos:** **MySQL 8** (`beautyspot_db`). Hibernate crea/ajusta las tablas
+  al arrancar. Existe un perfil alternativo `h2` para correr sin MySQL.
 
-## 2. Cómo ejecutar el proyecto
+## 2. Tecnologías
 
-Requisitos: JDK 17+ y Maven instalado (`mvn -version`).
+| Capa | Tecnología |
+|---|---|
+| Backend | Java 17, Spring Boot 3.3.4, Spring Web, Spring Data JPA, Spring Security, Bean Validation, Maven |
+| Frontend | React 18, Vite 5, JavaScript, CSS |
+| Base de datos | MySQL 8 (driver `mysql-connector-j`); H2 como alternativa |
 
-```bash
+## 3. Cómo ejecutar el proyecto
+
+Requisitos: JDK 17+, Maven, Node.js 18+ y MySQL 8 corriendo en `localhost:3306`.
+
+### 3.1 Base de datos (solo la primera vez)
+
+En MySQL Workbench abre y ejecuta `docs/crear_usuario_mysql.sql`. Crea la
+base `beautyspot_db` y el usuario `beautyspot` / `beautyspot123` (solo
+accesible desde este PC), que es el que usa la app por defecto.
+
+Las tablas y los datos de prueba los crea la aplicación sola al arrancar.
+Si se prefiere crearlas a mano, ejecutar `docs/beautyspot_db_mysql.sql`.
+
+### 3.2 Opción A — Todo en un solo comando (recomendada para la demo)
+
+El frontend React ya está compilado dentro de Spring Boot
+(`backend/src/main/resources/static`), así que basta con:
+
+```powershell
 cd backend
 mvn spring-boot:run
 ```
 
-Abrir el navegador en **http://localhost:8080**. El frontend, el backend y
-la base de datos corren juntos con este único comando (la base de datos H2
-se crea automáticamente como un archivo en `backend/data/`).
+Abrir **http://localhost:8080**.
+
+Si el puerto 8080 está ocupado, usar `.\iniciar.ps1` (arranca en el 8081).
+Para usar otro usuario de MySQL, definir `DB_USER` y `DB_PASSWORD` antes de
+arrancar.
+
+### 3.3 Opción B — Modo desarrollo de React (con recarga en caliente)
+
+Con el backend corriendo en el 8081 (`.\iniciar.ps1`), en otra terminal:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Abrir **http://localhost:5173**. Vite reenvía las llamadas `/api` al backend
+(configurable con la variable `BACKEND_URL`).
+
+### 3.4 Volver a compilar el frontend dentro del backend
+
+Después de cambiar código en `frontend/src`:
+
+```powershell
+cd frontend
+npm run build
+```
+
+Esto regenera `backend/src/main/resources/static` con la nueva versión.
 
 ### Usuarios de prueba (creados automáticamente al arrancar)
 
-| Rol      | Email                      | Password     |
+| Rol      | Email                       | Password     |
 |----------|-----------------------------|--------------|
 | ADMIN    | admin@beautyspot.com        | admin123     |
 | CLIENTE  | camila.torres@mail.com      | cliente123   |
 
-También se puede crear una cuenta nueva de cliente desde la pantalla de
-"Crear cuenta" del frontend, o vía `POST /api/auth/registro`.
+También se puede crear una cuenta de cliente desde la pantalla
+"Crear cuenta", o vía `POST /api/auth/registro`.
 
-### Consola de la base de datos (opcional)
+### Correr sin MySQL (perfil H2)
 
-Con la app corriendo: http://localhost:8080/h2-console
-JDBC URL: `jdbc:h2:file:./data/beautyspot` — usuario `sa`, sin contraseña.
+```powershell
+mvn spring-boot:run "-Dspring-boot.run.profiles=h2"
+```
 
-### Desplegar contra MySQL en lugar de H2
+Usa una base H2 en archivo (`backend/data/`), con consola en
+http://localhost:8080/h2-console (JDBC URL `jdbc:h2:file:./data/beautyspot`,
+usuario `sa`, sin contraseña).
 
-En `backend/src/main/resources/application.properties` comenta el bloque H2
-y descomenta el bloque MySQL (usuario/contraseña/URL de tu servidor). El
-script `docs/beautyspot_db_mysql.sql` crea el esquema y los datos de
-ejemplo manualmente si no se quiere depender de `ddl-auto=update`.
+## 4. Funcionalidades (CRUD)
 
-## 3. Seguridad (autenticación)
+| Módulo | Operaciones | Rol |
+|---|---|---|
+| Servicios | Listar (público), crear, editar, eliminar | ADMIN |
+| Clientes | Listar, crear, editar, eliminar | ADMIN |
+| Citas | Agendar, ver historial, cancelar (cliente); listar todas, cambiar estado, eliminar (admin) | CLIENTE / ADMIN |
+| Usuarios | Listar, crear, editar, eliminar | ADMIN |
+
+Componentes React principales (`frontend/src`):
+
+- `App.jsx` — navegación por pestañas según el rol del usuario.
+- `api.js` — cliente HTTP (`fetch`) y manejo de credenciales.
+- `pages/` — `Login`, `Servicios`, `Clientes`, `Citas`, `Usuarios`.
+- `components/` — `FormModal` (formulario reutilizado por los 4 CRUD) y `Toast` (mensajes).
+
+## 5. Seguridad (autenticación)
 
 - Las contraseñas se almacenan **cifradas con BCrypt**, nunca en texto plano.
 - La autenticación usa **HTTP Basic**: el frontend guarda las credenciales
@@ -70,12 +146,12 @@ ejemplo manualmente si no se quiere depender de `ddl-auto=update`.
   reenvía en el header `Authorization` en cada petición.
 - Autorización por rol con `@PreAuthorize`:
   - **ADMIN**: CRUD completo de usuarios, clientes, servicios y citas.
-  - **CLIENTE**: puede ver el catálogo de servicios, agendar citas, ver su
-    propio historial (`/api/citas/mis-citas`) y cancelar sus citas.
-  - El catálogo de servicios (`GET /api/servicios`) y el registro
+  - **CLIENTE**: ver el catálogo, agendar citas, ver su historial
+    (`/api/citas/mis-citas`) y cancelar sus citas.
+  - El catálogo (`GET /api/servicios`) y el registro
     (`POST /api/auth/registro`) son públicos; el resto exige autenticación.
 
-## 4. Endpoints principales de la API REST
+## 6. Endpoints de la API REST
 
 | Método | Endpoint                         | Acceso           | Descripción                          |
 |--------|-----------------------------------|-------------------|---------------------------------------|
@@ -92,42 +168,52 @@ ejemplo manualmente si no se quiere depender de `ddl-auto=update`.
 | PATCH  | `/api/citas/{id}/cancelar`        | Autenticado       | Cancelar una cita                     |
 | PATCH  | `/api/citas/{id}/estado`          | ADMIN             | Cambiar estado de una cita            |
 | PUT/DELETE | `/api/citas/{id}`             | ADMIN             | Editar / eliminar cita                |
-| GET/POST/PUT/DELETE | `/api/usuarios/**`      | ADMIN             | CRUD de usuarios                      |
+| GET/POST/PUT/DELETE | `/api/usuarios/**`   | ADMIN             | CRUD de usuarios                      |
 
-## 5. Estructura del repositorio
+## 7. Estructura del repositorio
 
 ```
-beautyspot/
-├── README.md
-├── backend/                          <- Proyecto Maven (Spring Boot)
+BeautySpot/
+├── README.md                          <- Documento guía del proyecto
+├── backend/                           <- Backend Spring Boot (Maven)
 │   ├── pom.xml
+│   ├── iniciar.ps1                    <- Arranque rápido en el puerto 8081
 │   └── src/main/
 │       ├── java/com/beautyspot/
-│       │   ├── model/                <- Entidades JPA (Usuario, Cliente, Servicio, Cita)
-│       │   ├── repository/           <- Repositorios Spring Data JPA
+│       │   ├── model/                 <- Entidades JPA (Usuario, Cliente, Servicio, Cita)
+│       │   ├── repository/            <- Repositorios Spring Data JPA
 │       │   ├── service/               <- Lógica de negocio
-│       │   ├── controller/           <- Controladores REST
-│       │   ├── config/               <- Seguridad (Spring Security)
+│       │   ├── controller/            <- Controladores REST
+│       │   ├── config/                <- Seguridad (Spring Security)
 │       │   ├── dto/                   <- DTOs de entrada/salida
-│       │   └── exception/            <- Manejo global de errores
+│       │   └── exception/             <- Manejo global de errores
 │       └── resources/
-│           ├── application.properties
-│           └── static/               <- Frontend (HTML + CSS + JS genérico)
-│               ├── index.html
-│               ├── css/styles.css
-│               └── js/{api.js, app.js}
+│           ├── application.properties     <- Configuración MySQL
+│           ├── application-h2.properties  <- Perfil alternativo H2
+│           └── static/                    <- Build de React (generado con npm run build)
+├── frontend/                          <- Frontend React (Vite)
+│   ├── package.json
+│   ├── vite.config.js
+│   ├── index.html
+│   └── src/
+│       ├── main.jsx, App.jsx, api.js, styles.css
+│       ├── pages/                     <- Login, Servicios, Clientes, Citas, Usuarios
+│       └── components/                <- FormModal, Toast
 └── docs/
     ├── requerimientos_funcionales.md
     ├── der.png                        <- Diagrama entidad-relación
-    └── beautyspot_db_mysql.sql        <- Script de base de datos para MySQL
+    ├── beautyspot_db_mysql.sql        <- Script de creación de la BD + datos de prueba
+    └── crear_usuario_mysql.sql        <- Crea el usuario MySQL de la aplicación
 ```
 
-## 6. Requerimientos funcionales
+## 8. Base de datos
 
-Ver `docs/requerimientos_funcionales.md` para el listado completo (RF-01 a
-RF-09) con su correspondencia a los endpoints que los implementan.
+### Script
 
-## 7. Diagrama entidad-relación
+`docs/beautyspot_db_mysql.sql` crea la base `beautyspot_db`, las 4 tablas
+con sus llaves primarias y foráneas, e inserta los datos de prueba.
+
+### Diagrama entidad-relación
 
 ![Diagrama entidad-relación](docs/der.png)
 
@@ -135,3 +221,8 @@ Entidades: **usuario** (autenticación), **cliente**, **servicio**, **cita**.
 Relaciones: un usuario tiene a lo sumo un cliente asociado (1 a 0..1); un
 cliente puede tener muchas citas (1 a 0..*); un servicio puede estar en
 muchas citas (1 a 0..*).
+
+## 9. Requerimientos funcionales
+
+Ver `docs/requerimientos_funcionales.md` para el listado completo (RF-01 a
+RF-09) con su correspondencia a los endpoints que los implementan.

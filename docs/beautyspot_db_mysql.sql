@@ -2,10 +2,9 @@
 -- BeautySpot - Sistema de Gestion de Citas y Servicios
 -- Script de creacion de base de datos e insercion de registros
 -- Motor: MySQL 8.x
--- (La aplicacion por defecto corre con H2 embebida y crea este
---  mismo esquema automaticamente; este script es para quien
---  quiera desplegar contra un servidor MySQL real, como pide el
---  objetivo de "administrar un servidor en la nube".)
+-- (La aplicacion Spring Boot tambien crea este mismo esquema
+--  automaticamente con ddl-auto=update; este script permite crear
+--  la base de datos manualmente desde MySQL Workbench.)
 -- ============================================================
 
 CREATE DATABASE IF NOT EXISTS beautyspot_db
@@ -74,12 +73,12 @@ CREATE TABLE cita (
 
 -- ============================================================
 -- Datos de prueba (los mismos que inserta la aplicacion al
--- arrancar por primera vez contra la base H2 embebida)
+-- arrancar por primera vez)
 -- ============================================================
 
 INSERT INTO usuario (nombre, email, password, rol) VALUES
-('Santiago Rios', 'admin@beautyspot.com', '{bcrypt-hash}', 'ADMIN'),
-('Camila Torres', 'camila.torres@mail.com', '{bcrypt-hash}', 'CLIENTE');
+('Santiago Rios', 'admin@beautyspot.com', '$2a$10$SLFlDEGCqYRXpyxhE44bMuyK8HsnDUxhdwzVkKj9JnaiUzZW4UnNO', 'ADMIN'),
+('Camila Torres', 'camila.torres@mail.com', '$2a$10$NQNEYzAgaqX.vuawCZyrqu4oGth8TCmRW6pzBE3c/b1KvvBKEr7yG', 'CLIENTE');
 
 INSERT INTO cliente (nombre, telefono, email, id_usuario) VALUES
 ('Camila Torres', '3001234567', 'camila.torres@mail.com', 2);
@@ -93,7 +92,7 @@ INSERT INTO servicio (nombre, descripcion, duracion_min, precio) VALUES
 INSERT INTO cita (fecha, hora, estado, id_cliente, id_servicio) VALUES
 (DATE_ADD(CURDATE(), INTERVAL 3 DAY), '10:00:00', 'PENDIENTE', 1, 1);
 
--- Nota: las contrasenas reales se guardan cifradas con BCrypt
+-- Nota: las contrasenas se guardan cifradas con BCrypt
 -- (nunca en texto plano). Las credenciales de prueba son:
 --   admin@beautyspot.com / admin123
 --   camila.torres@mail.com / cliente123

@@ -19,7 +19,7 @@
 | RNF-01  | Usabilidad        | La interfaz debe ser sencilla e intuitiva, sin necesidad de capacitación previa. |
 | RNF-02  | Seguridad         | Las contraseñas se almacenan cifradas (BCrypt) y el acceso a los endpoints se valida con autenticación HTTP Basic y autorización por rol. |
 | RNF-03  | Disponibilidad    | La aplicación corre como un único artefacto desplegable (JAR) apto para un servidor en la nube. |
-| RNF-04  | Portabilidad      | El frontend funciona en los navegadores modernos (Chrome, Edge) sin dependencias externas de frameworks. |
+| RNF-04  | Portabilidad      | El frontend (React) funciona en los navegadores modernos (Chrome, Edge) y se sirve desde el mismo backend Spring Boot. |
 | RNF-05  | Rendimiento       | Las respuestas de los endpoints REST responden en menos de 2 segundos bajo uso normal. |
 | RNF-06  | Mantenibilidad    | El backend sigue una arquitectura en capas (`controller` → `service` → `repository`) para facilitar su mantenimiento. |
 
@@ -28,4 +28,4 @@
 Esta implementación retoma el dominio y las historias de usuario definidas
 en el Sprint 1 (`Sprint1_BeautySpot_SantiagoRios.docx`): HU-01 a HU-06
 (rol Cliente) y HU-07, HU-08 (rol Administrador), ahora materializadas como
-un backend Spring Boot funcional y un frontend JavaScript que los consume.
+un backend Spring Boot funcional y un frontend React que los consume.
